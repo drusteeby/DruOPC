@@ -8,6 +8,7 @@ using Opc.Ua.Server;
 using OpcPlc.CompanionSpecs.DI;
 using OpcPlc.Configuration;
 using OpcPlc.DeterministicAlarms;
+using OpcPlc.Helpers;
 using OpcPlc.PluginNodes.Models;
 using OpcPlc.Reference;
 using SimpleEvents;
@@ -433,7 +434,7 @@ public partial class PlcServer : StandardServer
 
         if (!string.IsNullOrEmpty(PlcSimulation.DeterministicAlarmSimulationFile))
         {
-            var scriptFileName = PlcSimulation.DeterministicAlarmSimulationFile;
+            var scriptFileName = ApplicationPath.Resolve(PlcSimulation.DeterministicAlarmSimulationFile);
             if (string.IsNullOrWhiteSpace(scriptFileName))
             {
                 string errorMessage = "The script file for deterministic testing is not set (deterministicalarms)";
