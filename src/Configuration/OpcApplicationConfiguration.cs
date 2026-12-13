@@ -1,6 +1,7 @@
 namespace OpcPlc.Configuration;
 
 using Opc.Ua;
+using System.Net;
 
 /// <summary>
 /// Class for OPC Application configuration.
@@ -18,9 +19,11 @@ public partial class OpcApplicationConfiguration
         set => _hostname = value.ToLowerInvariant();
     }
 
-    public string HostnameLabel => _hostname.Contains('.')
-                                        ? _hostname[.._hostname.IndexOf('.')]
-                                        : _hostname;
+    public string HostnameLabel => IPAddress.TryParse(_hostname, out _)
+                                        ? _hostname
+                                        : _hostname.Contains('.')
+                                            ? _hostname[.._hostname.IndexOf('.')]
+                                            : _hostname;
 
     public string ProductUri => "https://github.com/azure-samples/iot-edge-opc-plc";
 
