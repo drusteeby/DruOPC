@@ -23,7 +23,8 @@ public class NodeSet2PluginNodes : PluginNodeBase, IPluginNodes
     public NodeSet2PluginNodes(TimeService timeService, ILogger<NodeSet2PluginNodes> logger, IOptions<OpcPlcConfiguration> options)
         : base(timeService, logger)
     {
-        _nodesFileNames = options.Value.NodeSet2Files;
+        _nodesFileNames = options.Value.NodeSet2Files
+            .ConvertAll(ApplicationPath.Resolve);
     }
 
     public void AddToAddressSpace(FolderState telemetryFolder, FolderState methodsFolder, PlcNodeManager plcNodeManager)

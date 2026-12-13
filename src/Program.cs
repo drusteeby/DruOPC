@@ -38,9 +38,14 @@ public static class Program
     /// </summary>
     public static WebApplication CreateApplication(string[] args, Action<WebApplicationBuilder> configureBuilder = null)
     {
-        var builder = WebApplication.CreateBuilder(args);
+        // Resolve the content root before WebApplicationBuilder loads configuration.
+        // The simulator is commonly launched by snap/systemd from a different
+        // working directory than the published application files.
+        var builder = WebApplication.CreateBuilder(new WebApplicationOptions {
+            Args = args,
+            ContentRootPath = GetContentRootPath(),
+        });
 
-        ConfigureContentRoot(builder);
         ConfigureWebServer(builder);
 
         builder.Services.AddOpcPlcServices(builder.Configuration);
@@ -102,14 +107,12 @@ public static class Program
         return services;
     }
 
-    private static void ConfigureContentRoot(WebApplicationBuilder builder)
+    private static string GetContentRootPath()
     {
         var snapLocation = Environment.GetEnvironmentVariable("SNAP");
-        if (!string.IsNullOrWhiteSpace(snapLocation))
-        {
-            // The application is running as a snap
-            builder.Environment.ContentRootPath = snapLocation;
-        }
+        return !string.IsNullOrWhiteSpace(snapLocation)
+            ? snapLocation
+            : AppContext.BaseDirectory;
     }
 
     private static void ConfigureWebServer(WebApplicationBuilder builder)

@@ -25,7 +25,8 @@ public class UaNodesPluginNodes : PluginNodeBase, IPluginNodes
     public UaNodesPluginNodes(TimeService timeService, ILogger<UaNodesPluginNodes> logger, IOptions<OpcPlcConfiguration> options)
         : base(timeService, logger)
     {
-        _nodesFileNames = options.Value.UaNodesFiles;
+        _nodesFileNames = options.Value.UaNodesFiles
+            .ConvertAll(ApplicationPath.Resolve);
     }
 
     public void AddToAddressSpace(FolderState telemetryFolder, FolderState methodsFolder, PlcNodeManager plcNodeManager)
